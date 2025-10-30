@@ -1,0 +1,35 @@
+Feature: Gestión de inventario con API Flask # features/inventario.feature:1
+  Como responsable de calidad
+  Quiero validar el comportamiento funcional de la API de inventario
+  Para asegurar que los flujos críticos se mantienen estables
+  Scenario: Crear un producto exitosamente                             # features/inventario.feature:6
+    Given el inventario esta vacio                                     # features/steps/inventario_steps.py:14
+    When creo un producto con nombre "Teclado" precio 120000 y stock 5 # features/steps/inventario_steps.py:43
+    Then la respuesta tiene codigo 201                                 # features/steps/inventario_steps.py:80
+    And la respuesta contiene el producto "Teclado" con stock 5        # features/steps/inventario_steps.py:85
+
+  Scenario: Rechazar producto con datos invalidos  # features/inventario.feature:12
+    Given el inventario esta vacio                 # features/steps/inventario_steps.py:14
+    When intento crear un producto sin precio      # features/steps/inventario_steps.py:50
+    Then la respuesta tiene codigo 400             # features/steps/inventario_steps.py:80
+    And el mensaje de error contiene "precio"      # features/steps/inventario_steps.py:92
+
+  Scenario: Actualizar stock de un producto existente              # features/inventario.feature:18
+    Given existe un producto "Tablet" con precio 1500000 y stock 2 # features/steps/inventario_steps.py:20
+    When actualizo el stock del producto "Tablet" a 6              # features/steps/inventario_steps.py:57
+    Then la respuesta tiene codigo 200                             # features/steps/inventario_steps.py:80
+    And el producto "Tablet" tiene stock 6                         # features/steps/inventario_steps.py:98
+
+  Scenario: Eliminar un producto existente                           # features/inventario.feature:24
+    Given existe un producto "Impresora" con precio 600000 y stock 1 # features/steps/inventario_steps.py:20
+    When elimino el producto "Impresora"                             # features/steps/inventario_steps.py:66
+    Then la respuesta tiene codigo 200                               # features/steps/inventario_steps.py:80
+    And el producto "Impresora" no existe en el inventario           # features/steps/inventario_steps.py:105
+
+  Scenario: Listar productos con paginacion                      # features/inventario.feature:30
+    Given existen 12 productos en inventario                     # features/steps/inventario_steps.py:29
+    When solicito la lista de productos con pagina 1 y limite 10 # features/steps/inventario_steps.py:73
+    Then la respuesta tiene codigo 200                           # features/steps/inventario_steps.py:80
+    And el inventario contiene 10 productos                      # features/steps/inventario_steps.py:111
+    And la paginacion indica 2 paginas en total                  # features/steps/inventario_steps.py:117
+
